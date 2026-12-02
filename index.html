@@ -4203,12 +4203,11 @@ function luUpdateStartBtn() {
     hint.style.cssText = 'margin-top:8px;font-size:.95rem;color:#2d2d4e;text-align:center;min-height:1.2em;';
     btn.parentNode.insertBefore(hint, btn.nextSibling);
   }
-  var strictN = luGetPool().length;
   hint.style.color = '#7a1f1f';hint.style.fontWeight = '700';
   hint.textContent = (luSelectedCons.length > 0 && !ok)
-    ? 'No hay palabras de ' + luLen + ' sílabas con esas letras: prueba otra longitud u otra consonante'
-    : (luSelectedCons.length > 0 && strictN < 3)
-      ? 'Hay pocas palabras solo con esas letras: se añaden palabras que también llevan otras'
+    ? 'No hay palabras de ' + luLen + ' sílabas con solo esas letras: elige alguna consonante más'
+    : (luSelectedCons.length > 0 && pool.length < 3)
+      ? 'Con esas letras hay ' + pool.length + (pool.length === 1 ? ' palabra' : ' palabras') + ' (se repetirán): puedes elegir alguna más'
       : '';
 }
 
@@ -4227,18 +4226,8 @@ function luGetPool() {
     return w.c.every(function(c){ return luSelectedCons.indexOf(c) >= 0; });
   });
 }
-// Palabras con SOLO las letras elegidas; si hay pocas (<3) se completan con palabras que lleven alguna de ellas
-function luGetPoolSmart() {
-  var strict = luGetPool();
-  if (strict.length >= 3 || luSelectedCons.length === 0) return strict;
-  var bank = luLevel === 'advanced' ? SYLWORD_BANK_ADV : SYLWORD_BANK;
-  var loose = bank.filter(function(w) {
-    if (luLen === 0) { if (w.s.length < 4) return false; }
-    else { if (w.s.length !== luLen) return false; }
-    return w.c.some(function(c){ return luSelectedCons.indexOf(c) >= 0; });
-  });
-  return loose;
-}
+// Solo palabras cuyas consonantes estén TODAS entre las elegidas (nunca se añaden otras)
+function luGetPoolSmart() { return luGetPool(); }
 
 function luPickDistractors(correct) {
   // Elegir 2 emojis distintos del mismo banco (longitud cualquiera para más variedad)
